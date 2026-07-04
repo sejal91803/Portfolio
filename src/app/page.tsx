@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -13,7 +13,7 @@ import ProjectsSection from "@/components/Projects/ProjectsSection";
 import EducationSection from "@/components/Education/EducationSection";
 import ContactSection from "@/components/Contact/ContactSection";
 
-if (typeof window !== "undefined") {
+if (globalThis["window"] !== undefined) {
   gsap.registerPlugin(ScrollTrigger);
 }
 
@@ -30,6 +30,8 @@ export default function Home() {
   const robotRef = useRef<HTMLDivElement | null>(null);
 
   const [activeSection, setActiveSection] = useState("landing");
+  const [landingComplete, setLandingComplete] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [robotMessage, setRobotMessage] = useState("Initializing neural guide...");
   const [isSpeechVisible, setIsSpeechVisible] = useState(false);
   const [guideMode, setGuideMode] = useState(true);
@@ -56,6 +58,17 @@ export default function Home() {
     setActiveSection(section);
   };
 
+  useEffect(() => {
+    const updateIsMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    updateIsMobile();
+    window.addEventListener("resize", updateIsMobile);
+
+    return () => window.removeEventListener("resize", updateIsMobile);
+  }, []);
+
   // Helper to coordinate robot guide position changes
   const positionRobot = (x: string, y: string, scale = 1, opacity = 1, rotation = 0, duration = 0.9) => {
     const robot = robotRef.current;
@@ -81,7 +94,7 @@ export default function Home() {
     if (!robot) return;
 
     gsap.set(robot, {
-      left: isMobile ? "78%" : "72%",
+      left: isMobile ? "14%" : "18%",
       top: isMobile ? "58%" : "54%",
       xPercent: -50,
       yPercent: -50,
@@ -93,16 +106,26 @@ export default function Home() {
     setGuideMode(true);
   };
 
+  const shouldShowChrome = landingComplete;
+  const shouldShowRobot = !isMobile || activeSection === "projects";
+
+  useEffect(() => {
+    if (!landingComplete) return;
+
+    const greetingTimer = setTimeout(() => {
+      showRobotMessage(robotDialogue.landing, 9000, true);
+    }, 800);
+
+    return () => {
+      clearTimeout(greetingTimer);
+    };
+  }, [landingComplete]);
+
   useGSAP(() => {
     const isMobile = window.innerWidth <= 768;
 
     // Set initial position on client-side mount
     setRobotLandingGuide(isMobile);
-
-    // Initial greeting after brief delay
-    const greetingTimer = setTimeout(() => {
-      showRobotMessage(robotDialogue.landing, 9000, true);
-    }, 800);
 
     // 1. Landing Sector Scroll trigger: animates NEX-7 slightly as we scroll down the landing page
     ScrollTrigger.create({
@@ -115,7 +138,7 @@ export default function Home() {
         // Don't reposition if we've moved onto the projects highway
         if (robotRef.current && !robotRef.current.classList.contains("on-road")) {
           gsap.set(robotRef.current, {
-            left: isMobile ? `${78 - p * 20}%` : `${72 - p * 28}%`,
+            left: isMobile ? `${14 - p * 6}%` : `${18 - p * 8}%`,
             top: isMobile ? `${58 - p * 8}%` : `${54 - p * 6}%`,
             xPercent: -50,
             yPercent: -50,
@@ -136,7 +159,7 @@ export default function Home() {
           robotRef.current.classList.remove("on-road");
         }
         showRobotMessage(robotDialogue.experience, 6000);
-        positionRobot(isMobile ? "12%" : "10%", "42%", isMobile ? 1.1 : 1.2);
+        positionRobot(isMobile ? "4%" : "2%", "42%", isMobile ? 1.1 : 1.2);
       },
       onEnterBack: () => {
         handleSectionActive("experience");
@@ -161,7 +184,7 @@ export default function Home() {
           robotRef.current.classList.remove("on-road");
         }
         showRobotMessage(robotDialogue.education, 6000);
-        positionRobot(isMobile ? "88%" : "90%", "44%", 1.15);
+        positionRobot(isMobile ? "12%" : "6%", "44%", 1.15);
       },
       onLeaveBack: () => {
         handleSectionActive("projects");
@@ -179,7 +202,6 @@ export default function Home() {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      clearTimeout(greetingTimer);
       if (speechTimeoutRef.current) clearTimeout(speechTimeoutRef.current);
       window.removeEventListener("resize", handleResize);
     };
@@ -187,20 +209,27 @@ export default function Home() {
 
   return (
     <>
-      <Navbar activeSection={activeSection} />
+      <div className={`fixed inset-x-0 top-0 z-[200] transition-all duration-500 ${shouldShowChrome ? "opacity-100 translate-y-0" : "pointer-events-none opacity-0 -translate-y-4"}`}>
+        <Navbar activeSection={activeSection} />
+      </div>
 
       {/* Floating global NEX-7 companion robot */}
-      <RobotGuide
-        ref={robotRef}
-        message={robotMessage}
-        isSpeechVisible={isSpeechVisible}
-        guideMode={guideMode}
-      />
+      {shouldShowRobot && (
+        <div className={`transition-all duration-500 ${shouldShowChrome ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+          <RobotGuide
+            ref={robotRef}
+            message={robotMessage}
+            isSpeechVisible={isSpeechVisible}
+            guideMode={guideMode}
+          />
+        </div>
+      )}
 
       <main id="main-scroll" className="main-scroll relative z-[2]">
         {/* Landing parallax segment */}
         <LandingSection
-          onTextReveal={(revealed) => {
+          onLandingComplete={setLandingComplete}
+          onTextReveal={(revealed: boolean) => {
             if (revealed) {
               showRobotMessage(robotDialogue.landingReveal, 5500);
             }

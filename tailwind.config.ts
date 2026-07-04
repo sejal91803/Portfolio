@@ -11,6 +11,9 @@ const config: Config = {
       colors: {
         "bg-deep": "#030712",
         "bg-mid": "#0a0f1e",
+        "glass": "rgba(15, 25, 50, 0.45)",
+        text: "#e2e8f0",
+        "text-muted": "#94a3b8",
         cyan: {
           DEFAULT: "#00f0ff",
           dim: "rgba(0, 240, 255, 0.35)",

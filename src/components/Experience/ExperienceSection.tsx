@@ -119,9 +119,8 @@ export default function ExperienceSection({ onSectionActive }: ExperienceSection
       data-section="experience"
     >
       <div className="section-header text-center mb-10 w-full max-w-[900px]">
-        <span className="section-tag font-mono text-[0.7rem] tracking-[3px] text-purple block mb-2">// EXPERIENCE_LOG</span>
         <h2 className="font-display text-[clamp(1.8rem,5vw,3rem)] font-bold bg-clip-text text-transparent bg-gradient-to-r from-text via-cyan to-text mb-2">
-          Neural Career Timeline
+          Work Experience
         </h2>
         <p className="section-sub text-text-muted text-[1.1rem]">Mission control for professional evolution</p>
       </div>

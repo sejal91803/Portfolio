@@ -5,12 +5,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
-if (typeof window !== "undefined") {
+if (globalThis.window !== undefined) {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 interface EducationSectionProps {
-  onSectionActive: (section: string) => void;
+  readonly onSectionActive: (section: string) => void;
 }
 
 interface LineCoordinates {
@@ -22,36 +22,12 @@ interface LineCoordinates {
 
 const educationNodes = [
   {
-    degree: "M.S. Artificial Intelligence",
-    school: "Stanford University",
-    year: "2020 — 2022",
-    detail: "Thesis on multi-modal learning. GPA 3.9/4.0",
-    nodeX: 50,
-    nodeY: 15,
-  },
-  {
     degree: "B.Tech Computer Science",
-    school: "IIT Bombay",
-    year: "2016 — 2020",
-    detail: "Specialization in ML & Robotics. Dean's List",
-    nodeX: 20,
-    nodeY: 45,
-  },
-  {
-    degree: "Certification",
-    school: "Deep Learning Specialization",
-    year: "2019",
-    detail: "Coursera — Andrew Ng. Neural Networks & CNNs",
-    nodeX: 75,
-    nodeY: 55,
-  },
-  {
-    degree: "Research Program",
-    school: "MIT CSAIL Summer",
-    year: "2018",
-    detail: "Human-robot interaction research fellowship",
-    nodeX: 45,
-    nodeY: 80,
+    school: "Pimpri Chinchwad College of Engineering, Pune",
+    year: "2020 — 2024",
+    detail: "Computer Science and Engineering | CGPA 6.3",
+    nodeX: 50,
+    nodeY: 50,
   },
 ];
 
@@ -147,7 +123,7 @@ export default function EducationSection({ onSectionActive }: EducationSectionPr
       data-section="education"
     >
       <div className="section-header text-center mb-10 w-full max-w-[900px]">
-        <span className="section-tag font-mono text-[0.7rem] tracking-[3px] text-purple block mb-2">// KNOWLEDGE_GRAPH</span>
+        <span className="section-tag font-mono text-[0.7rem] tracking-[3px] text-purple block mb-2">{"// KNOWLEDGE_GRAPH"}</span>
         <h2 className="font-display text-[clamp(1.8rem,5vw,3rem)] font-bold bg-clip-text text-transparent bg-gradient-to-r from-text via-cyan to-text mb-2">
           Learning Constellation
         </h2>
@@ -162,9 +138,9 @@ export default function EducationSection({ onSectionActive }: EducationSectionPr
         {/* Dynamic connection lines overlay */}
         {!isMobile && (
           <svg className="edu-paths absolute inset-0 w-full h-full z-1 pointer-events-none" aria-hidden="true">
-            {lines.map((line, idx) => (
+            {lines.map((line) => (
               <line
-                key={idx}
+                key={`${line.x1}-${line.y1}-${line.x2}-${line.y2}`}
                 x1={line.x1}
                 y1={line.y1}
                 x2={line.x2}
@@ -179,20 +155,12 @@ export default function EducationSection({ onSectionActive }: EducationSectionPr
         {/* Nodes */}
         {educationNodes.map((node, idx) => (
           <article
-            key={idx}
+            key={`${node.degree}-${node.school}`}
             ref={(el) => {
               if (el) nodesRef.current[idx] = el;
             }}
             className="edu-node absolute z-2 opacity-0 md:relative md:inset-auto md:transform-none md:mx-auto md:w-[90%] md:mb-6"
-            style={
-              !isMobile
-                ? {
-                    left: `${node.nodeX}%`,
-                    top: `${node.nodeY}%`,
-                    transform: "translate(-50%, -50%)",
-                  }
-                : {}
-            }
+            style={isMobile ? {} : { left: `${node.nodeX}%`, top: `${node.nodeY}%`, transform: "translate(-50%, -50%)" }}
             data-node={idx}
           >
             <div className="edu-structure relative p-5 px-6 min-w-[200px] max-w-[280px] md:max-w-none bg-glass backdrop-blur-[14px] border border-glass-border rounded-xl text-center hover:scale-105 hover:shadow-glow-cyan hover:border-cyan transition-all duration-300">
